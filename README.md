@@ -16,65 +16,58 @@ Tutors can create tutoring sessions, manage their sessions, view their students,
 
 The application has two account types: **Student** and **Tutor**. Each account type has its own dashboard and features.
 
+---
+
 ## 2. Screenshots
 
-The following screenshots show the main screens and features of TutorHub.
+The following screenshots show the TutorHub application interface and its features.
 
-> Before submitting, create a folder named `screenshots` in your project and place your screenshots inside it. Use the filenames shown below.
+### Screenshot 1
 
-### Login Screen
+![TutorHub Screenshot 1](screenshots/05295786-9550-479f-911e-d6517bfc3b55.jpg)
 
-![TutorHub Login Screen](screenshots/login.png)
+### Screenshot 2
 
-The login screen allows users to sign in using their email address and password. Users can select whether they are logging in as a Student or Tutor.
+![TutorHub Screenshot 2](screenshots/3113d136-43bb-4de1-a63d-9fd57731860b.jpg)
 
-### Student Dashboard
+### Screenshot 3
 
-![Student Dashboard](screenshots/student-dashboard.png)
+![TutorHub Screenshot 3](screenshots/3984419a-8245-41ac-93f8-28af0a30609.jpg)
 
-The student dashboard provides access to available tutoring sessions and the student's learning activities.
+### Screenshot 4
 
-### Available Sessions
+![TutorHub Screenshot 4](screenshots/462f2043-9482-455b-a1f6-00bb0b870845.jpg)
 
-![Available Sessions](screenshots/available-sessions.png)
+### Screenshot 5
 
-Students can browse available tutoring sessions and select a session to view its details.
+![TutorHub Screenshot 5](screenshots/afb62fd2-723a-4c1b-8e30-e7f77dc0e4a7.jpg)
 
-### My Progress
+### Screenshot 6
 
-![My Progress](screenshots/my-progress.png)
+![TutorHub Screenshot 6](screenshots/b2403d08-f0fd-4e2b-96a1-658b8832c6b3.jpg)
 
-Students can access their learning progress through the progress section.
+### Screenshot 7
 
-### Messages
+![TutorHub Screenshot 7](screenshots/b4611240-87a3-4d0b-9e5a-6b565883c521.jpg)
 
-![Messages](screenshots/messages.png)
+### Screenshot 8
 
-The messaging section allows students to view tutors and open a conversation.
+![TutorHub Screenshot 8](screenshots/ca7de22e-988b-4540-abe1-1e1fee507d1d%20%281%29.jpg)
 
-### Tutor Dashboard
+### Screenshot 9
 
-![Tutor Dashboard](screenshots/tutor-dashboard.png)
+![TutorHub Screenshot 9](screenshots/ca7de22e-988b-4540-abe1-1e1fee507d1d.jpg)
 
-The tutor dashboard provides access to session management and student-related features.
+### Screenshot 10
 
-### Tutor Sessions
-
-![Tutor Sessions](screenshots/tutor-sessions.png)
-
-Tutors can access and manage their tutoring sessions.
-
-### My Students
-
-![My Students](screenshots/my-students.png)
-
-Tutors can view their students through the student management section.
+![TutorHub Screenshot 10](screenshots/e0d1bc21-b789-4e91-8442-d983ba0ec2d9.jpg)
 
 ---
 
 ## 3. Main Features
 
 ### Student Features
+
 - Student account registration and login.
 - Student dashboard.
 - Browse available tutoring sessions.
@@ -84,9 +77,10 @@ Tutors can view their students through the student management section.
 - Monitor learning progress.
 - View messages and communicate with tutors.
 - View and manage profile information.
-- Logout securely.
+- Logout.
 
 ### Tutor Features
+
 - Tutor account registration and login.
 - Tutor dashboard.
 - Create new tutoring sessions.
@@ -95,9 +89,10 @@ Tutors can view their students through the student management section.
 - Check tutoring schedules.
 - Access tutor messages.
 - View and manage profile information.
-- Logout securely.
+- Logout.
 
 ### General Features
+
 - Separate account roles for Students and Tutors.
 - Supabase authentication.
 - Input validation during login and registration.
@@ -113,17 +108,16 @@ Tutors can view their students through the student management section.
 |---|---|
 | React Native | Builds the mobile application interface. |
 | Expo | Runs and develops the React Native application. |
-| TypeScript | Provides type checking and helps organize the code. |
+| TypeScript | Provides type checking and organizes the code. |
 | Supabase | Handles user authentication and backend services. |
 | TanStack React Query | Manages server data and refreshes session data. |
 | React Hooks (`useState`) | Manages screen selection, user information, and selected items. |
 | Lucide React Native | Provides icons for the application. |
 | Expo Status Bar | Controls the mobile status bar. |
-| React Native Safe Area Context | Provides safe-area support. |
 | React Native SVG | Supports SVG graphics. |
-| AsyncStorage | Listed as a project dependency for local data storage. |
-| React Navigation | Listed as a project dependency; its use in the current `App.tsx` navigation is not confirmed. |
-| Expo Location | Listed as a project dependency for location-related functionality. |
+| AsyncStorage | Included as a project dependency for local storage. |
+| React Navigation | Included as a project dependency. |
+| Expo Location | Included as a project dependency for location-related features. |
 
 ---
 
@@ -131,14 +125,16 @@ Tutors can view their students through the student management section.
 
 TutorHub uses custom screen-based navigation through React's `useState` hook.
 
-The application changes the displayed screen using `setScreen()` instead of using a navigation container.
+The application changes the displayed screen using `setScreen()`.
 
 ### Authentication Screens
+
 - Login
 - Sign Up
 - Forgot Password
 
 ### Student Screens
+
 - Dashboard
 - Profile
 - Available Sessions
@@ -150,6 +146,7 @@ The application changes the displayed screen using `setScreen()` instead of usin
 - Chat
 
 ### Tutor Screens
+
 - Dashboard
 - Profile
 - Create Session
@@ -159,8 +156,6 @@ The application changes the displayed screen using `setScreen()` instead of usin
 - Tutor Messages
 
 ### Bottom Navigation
-
-The custom bottom navigation contains four main sections:
 
 | Student Navigation | Tutor Navigation |
 |---|---|
@@ -176,7 +171,7 @@ The application uses local state to pass selected information between screens:
 - `selectedSession` stores the selected tutoring session.
 - `selectedTutor` stores the selected tutor for the chat screen.
 
-The current implementation does not use React Navigation route parameters.
+The current `App.tsx` implementation uses custom screen switching rather than React Navigation route parameters.
 
 ---
 
@@ -203,13 +198,9 @@ Supabase handles authentication and backend services.
 
 ## 7. Session Conflict Rule
 
-**Complete this section based on the actual booking validation implemented in the project.**
+The session conflict rule describes how the application handles overlapping tutoring bookings and session availability.
 
-The session conflict rule should explain what happens when a student tries to book a session that overlaps with another booking or when there are no available seats.
-
-Describe the actual validation used by your application here:
-
-[Write the actual session conflict rule implemented in your booking code.]
+**Actual booking validation:** [Describe the booking conflict validation implemented in your project.]
 
 ---
 
@@ -230,6 +221,7 @@ This makes the application easier to use because each account type can access th
 Follow these steps to run TutorHub on your computer.
 
 ### Requirements
+
 - Node.js
 - npm
 - Expo
@@ -275,22 +267,20 @@ Scan the QR code using Expo Go or run the application using an available emulato
 
 ## 10. Demo Account
 
-Use a dedicated test account to demonstrate the application.
+Use dedicated test accounts to demonstrate the application.
 
-| Account Type | Email | Password |
-|---|---|---|
-| Student | [Add test student email] | [Do not publish a real password] |
-| Tutor | [Add test tutor email] | [Do not publish a real password] |
+| Account Type | Email |
+|---|---|
+| Student | [Add test student email] |
+| Tutor | [Add test tutor email] |
 
-Create test accounts specifically for demonstration. Do not include personal account credentials or private information in this public repository.
+Create test accounts specifically for demonstration. Do not publish personal passwords or private account credentials.
 
 ---
 
 ## 11. Testing
 
-The application should be tested to check whether its main features work correctly.
-
-Suggested manual testing checklist:
+The following checklist can be used to test the main features of TutorHub.
 
 - [ ] Student can register an account.
 - [ ] Tutor can register an account.
@@ -306,7 +296,7 @@ Suggested manual testing checklist:
 - [ ] Users can view and update their profiles.
 - [ ] Users can log out.
 
-**Automated tests:** Add the actual test commands and testing results here once automated tests have been configured. The current package scripts provided for this documentation do not include a test command.
+**Automated Tests:** The current package scripts provided do not include a test command. Add the actual test commands and results once automated tests are configured.
 
 ---
 
@@ -320,15 +310,13 @@ To address this, the application uses a `role` state to identify the account typ
 
 This approach allows the application to switch between screens and display the correct navigation options based on the user's role.
 
-[Add another actual bug you encountered and how you fixed it, if required by your instructor.]
-
 ---
 
 ## 13. Preview Build
 
 **Expo / EAS Preview Build:**
-  
-[Paste your actual preview build link here.]
+
+[Add your actual preview build link here.]
 
 ---
 
