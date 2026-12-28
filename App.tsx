@@ -291,7 +291,7 @@ export default function App() {
 
               <Text style={styles.appName}>TutorHub</Text>
               <Text style={styles.tagline}>
-                Learn together. Grow together.
+                Learn together, Grow together In USTP Villanueva Campus.
               </Text>
             </View>
           )}
