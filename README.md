@@ -341,4 +341,4 @@ The repository contains the TutorHub project source code and its supporting file
 **Backend:** Supabase  
 **Main Account Types:** Student and Tutor
 
-**TutorHub — Learn together. Grow together.**
+**TutorHub — Learn together, Grow together in USTP Villanueva Campus.**
