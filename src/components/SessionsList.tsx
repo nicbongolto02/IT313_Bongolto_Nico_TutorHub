@@ -13,7 +13,13 @@ export default function SessionsList({
 }: {
   onSelectSession: (session: any) => void;
 }) {
-  const { data: sessions, isLoading, error } = useSessions();
+  const {
+    data: sessions,
+    isLoading,
+    error,
+    refetch,
+    isFetching,
+  } = useSessions();
 
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
@@ -23,7 +29,9 @@ export default function SessionsList({
       new Set(
         (sessions ?? [])
           .map((session) => session.category)
-          .filter(Boolean)
+          .filter(
+            (category): category is string => Boolean(category)
+          )
       )
     );
 
@@ -46,15 +54,75 @@ export default function SessionsList({
     });
   }, [sessions, search, selectedCategory]);
 
+  const clearFilters = () => {
+    setSearch('');
+    setSelectedCategory('All');
+  };
+
+  // Loading state
   if (isLoading) {
-    return <Text>Loading sessions...</Text>;
+    return (
+      <View style={{ padding: 20, alignItems: 'center' }}>
+        <Text style={{ color: '#2563EB', fontWeight: 'bold' }}>
+          Loading tutoring sessions...
+        </Text>
+        <Text style={{ color: '#64748B', marginTop: 5 }}>
+          Please wait.
+        </Text>
+      </View>
+    );
   }
 
+  // Error state with retry button
   if (error) {
     return (
-      <Text style={{ color: 'red', marginVertical: 10 }}>
-        Error: {error.message}
-      </Text>
+      <View
+        style={{
+          backgroundColor: '#FEF2F2',
+          padding: 18,
+          borderRadius: 12,
+          marginVertical: 15,
+          alignItems: 'center',
+        }}
+      >
+        <Text
+          style={{
+            color: '#DC2626',
+            fontSize: 17,
+            fontWeight: 'bold',
+          }}
+        >
+          Unable to Load Sessions
+        </Text>
+
+        <Text
+          style={{
+            color: '#7F1D1D',
+            textAlign: 'center',
+            marginTop: 8,
+            marginBottom: 15,
+          }}
+        >
+          Something went wrong while loading tutoring sessions.
+          Please check your connection and try again.
+        </Text>
+
+        <TouchableOpacity
+          onPress={() => refetch()}
+          disabled={isFetching}
+          style={{
+            backgroundColor: '#2563EB',
+            paddingVertical: 11,
+            paddingHorizontal: 25,
+            borderRadius: 8,
+            opacity: isFetching ? 0.6 : 1,
+          }}
+        >
+          <Text style={{ color: '#FFFFFF', fontWeight: 'bold' }}>
+            {isFetching ? 'TRYING AGAIN...' : 'TRY AGAIN'}
+          </Text>
+        </TouchableOpacity>
+      </View>
     );
   }
 
@@ -114,10 +182,7 @@ export default function SessionsList({
 
       {(search.length > 0 || selectedCategory !== 'All') && (
         <TouchableOpacity
-          onPress={() => {
-            setSearch('');
-            setSelectedCategory('All');
-          }}
+          onPress={clearFilters}
           style={{ marginTop: 5, marginBottom: 5 }}
         >
           <Text style={{ color: '#2563EB', fontWeight: 'bold' }}>
@@ -130,10 +195,57 @@ export default function SessionsList({
         {filteredSessions.length} session(s) found
       </Text>
 
-      {filteredSessions.length === 0 ? (
-        <Text style={{ color: '#64748B', marginTop: 15 }}>
-          No tutoring sessions found. Try another search or category.
-        </Text>
+      {/* Empty state: no sessions in the database */}
+      {(sessions ?? []).length === 0 ? (
+        <View
+          style={{
+            backgroundColor: '#F1F5F9',
+            padding: 18,
+            borderRadius: 12,
+            marginTop: 15,
+            alignItems: 'center',
+          }}
+        >
+          <Text style={{ fontWeight: 'bold', color: '#1E293B' }}>
+            No Sessions Available
+          </Text>
+
+          <Text
+            style={{
+              color: '#64748B',
+              textAlign: 'center',
+              marginTop: 5,
+            }}
+          >
+            There are currently no tutoring sessions available.
+            Please check again later.
+          </Text>
+        </View>
+      ) : filteredSessions.length === 0 ? (
+        // Empty state: search or category has no matching results
+        <View
+          style={{
+            backgroundColor: '#F1F5F9',
+            padding: 18,
+            borderRadius: 12,
+            marginTop: 15,
+            alignItems: 'center',
+          }}
+        >
+          <Text style={{ fontWeight: 'bold', color: '#1E293B' }}>
+            No Matching Sessions
+          </Text>
+
+          <Text
+            style={{
+              color: '#64748B',
+              textAlign: 'center',
+              marginTop: 5,
+            }}
+          >
+            No tutoring sessions match your search or selected category.
+          </Text>
+        </View>
       ) : (
         filteredSessions.map((session) => (
           <TouchableOpacity
@@ -151,10 +263,13 @@ export default function SessionsList({
             </Text>
 
             <Text>{session.tutor}</Text>
+
             <Text>
               {session.day} | {session.start_time} - {session.end_time}
             </Text>
+
             <Text>{session.room}</Text>
+
             <Text style={{ color: '#2563EB', marginTop: 5 }}>
               {session.category}
             </Text>
