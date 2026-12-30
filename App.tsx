@@ -225,49 +225,49 @@ export default function App() {
     </TouchableOpacity>
   );
 
-    const renderBottomNav = () => (
-      <View style={[styles.bottomNavigation, role === 'Student' && styles.studentBottomNavigation]}>
-        <TouchableOpacity
-          style={styles.navItem}
-          onPress={() => setScreen('dashboard')}
-        >
-          <Home size={23} color="#2563EB" />
-          <Text style={styles.navActiveLabel}>Home</Text>
-        </TouchableOpacity>
+  const renderBottomNav = () => (
+  <View style={[styles.bottomNavigation, role === 'Student' && styles.studentBottomNavigation]}>
+      <TouchableOpacity
+        style={styles.navItem}
+        onPress={() => setScreen('dashboard')}
+      >
+        <Home size={23} color="#2563EB" />
+        <Text style={styles.navActiveLabel}>Home</Text>
+      </TouchableOpacity>
 
-        <TouchableOpacity
-          style={styles.navItem}
-          onPress={() =>
-            setScreen(role === 'Tutor' ? 'myTutorSessions' : 'availableSessions')
-          }
-        >
-          <BookOpen size={23} color="#64748B" />
-          <Text style={styles.navLabel}>Sessions</Text>
-        </TouchableOpacity>
+      <TouchableOpacity
+        style={styles.navItem}
+        onPress={() =>
+          setScreen(role === 'Tutor' ? 'myTutorSessions' : 'availableSessions')
+        }
+      >
+        <BookOpen size={23} color="#64748B" />
+        <Text style={styles.navLabel}>Sessions</Text>
+      </TouchableOpacity>
 
-        <TouchableOpacity
-          style={styles.navItem}
-          onPress={() =>
-            setScreen(role === 'Tutor' ? 'myStudents' : 'myProgress')
-          }
-        >
-          <Users size={23} color="#64748B" />
-          <Text style={styles.navLabel}>
-            {role === 'Tutor' ? 'Students' : 'Progress'}
-          </Text>
-        </TouchableOpacity>
+      <TouchableOpacity
+        style={styles.navItem}
+        onPress={() =>
+          setScreen(role === 'Tutor' ? 'myStudents' : 'myProgress')
+        }
+      >
+        <Users size={23} color="#64748B" />
+        <Text style={styles.navLabel}>
+          {role === 'Tutor' ? 'Students' : 'Progress'}
+        </Text>
+      </TouchableOpacity>
 
-        <TouchableOpacity
-          style={styles.navItem}
-          onPress={() =>
-            setScreen(role === 'Tutor' ? 'tutorMessages' : 'messages')
-          }
-        >
-          <MessageCircle size={23} color="#64748B" />
-          <Text style={styles.navLabel}>Messages</Text>
-        </TouchableOpacity>
-      </View>
-    );
+      <TouchableOpacity
+        style={styles.navItem}
+        onPress={() =>
+          setScreen(role === 'Tutor' ? 'tutorMessages' : 'messages')
+        }
+      >
+        <MessageCircle size={23} color="#64748B" />
+        <Text style={styles.navLabel}>Messages</Text>
+      </TouchableOpacity>
+    </View>
+  );
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -291,11 +291,7 @@ export default function App() {
 
               <Text style={styles.appName}>TutorHub</Text>
               <Text style={styles.tagline}>
-<<<<<<< HEAD
-                Learn together, Grow together In USTP Villanueva Campus.
-=======
-                Learn together, Grow together In USTP Villanueva Campus .
->>>>>>> a7eaf68 (Update TutorHub app)
+                Learn together, grow together at USTP Villanueva Campus.
               </Text>
             </View>
           )}
