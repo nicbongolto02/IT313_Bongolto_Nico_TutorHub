@@ -291,7 +291,11 @@ export default function App() {
 
               <Text style={styles.appName}>TutorHub</Text>
               <Text style={styles.tagline}>
+<<<<<<< HEAD
                 Learn together, Grow together In USTP Villanueva Campus.
+=======
+                Learn together, Grow together In USTP Villanueva Campus .
+>>>>>>> a7eaf68 (Update TutorHub app)
               </Text>
             </View>
           )}
