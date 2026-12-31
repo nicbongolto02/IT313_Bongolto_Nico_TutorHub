@@ -7,13 +7,26 @@ import {
   TouchableOpacity,
   Alert,
   ScrollView,
+  ActivityIndicator,
 } from 'react-native';
+import * as Location from 'expo-location';
 import { supabase } from '../services/supabase';
 
 const validDays = [
   'monday', 'tuesday', 'wednesday', 'thursday',
   'friday', 'saturday', 'sunday',
   'mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun',
+];
+
+const colorOptions = [
+  '#2563EB',
+  '#7C3AED',
+  '#0891B2',
+  '#16A34A',
+  '#EA580C',
+  '#CA8A04',
+  '#DB2777',
+  '#DC2626',
 ];
 
 const parseTime = (value: string): number | null => {
@@ -31,7 +44,6 @@ const parseTime = (value: string): number | null => {
 
   if (period) {
     if (hours < 1 || hours > 12) return null;
-
     if (period === 'PM' && hours !== 12) hours += 12;
     if (period === 'AM' && hours === 12) hours = 0;
   } else if (hours > 23) {
@@ -56,12 +68,111 @@ export default function CreateSession({
   const [endTime, setEndTime] = React.useState('');
   const [room, setRoom] = React.useState('');
   const [seats, setSeats] = React.useState('10');
+
+  const [location, setLocation] = React.useState<{
+    latitude: number;
+    longitude: number;
+  } | null>(null);
+
+  const [locationLoading, setLocationLoading] = React.useState(true);
+  const [locationError, setLocationError] = React.useState('');
+
+  const [selectedColor, setSelectedColor] =
+    React.useState('#2563EB');
+
   const [saving, setSaving] = React.useState(false);
+
+  // Automatically capture the tutor's current GPS location.
+  const captureLocation = async () => {
+    setLocationLoading(true);
+    setLocationError('');
+    setLocation(null);
+
+    try {
+      const permission =
+        await Location.requestForegroundPermissionsAsync();
+
+      if (permission.status !== 'granted') {
+        throw new Error(
+          'Location permission was denied. Please allow location access in your device settings.'
+        );
+      }
+
+      const position = await Location.getCurrentPositionAsync({
+        accuracy: Location.Accuracy.High,
+      });
+
+      setLocation({
+        latitude: position.coords.latitude,
+        longitude: position.coords.longitude,
+      });
+    } catch (error: any) {
+      setLocationError(
+        error?.message || 'Unable to get your current location.'
+      );
+    } finally {
+      setLocationLoading(false);
+    }
+  };
+
+  // Get location automatically when the screen opens.
+  React.useEffect(() => {
+    captureLocation();
+  }, []);
+
+  const field = (
+    label: string,
+    value: string,
+    onChangeText: (value: string) => void,
+    placeholder: string,
+    keyboardType:
+      | 'default'
+      | 'number-pad'
+      | 'numbers-and-punctuation' = 'default'
+  ) => (
+    <View style={{ marginBottom: 14 }}>
+      <Text style={{ fontWeight: '600', marginBottom: 6 }}>
+        {label}
+      </Text>
+
+      <TextInput
+        value={value}
+        onChangeText={onChangeText}
+        placeholder={placeholder}
+        placeholderTextColor="#94A3B8"
+        keyboardType={keyboardType}
+        editable={!saving}
+        style={{
+          borderWidth: 1,
+          borderColor: '#CBD5E1',
+          borderRadius: 10,
+          padding: 12,
+          backgroundColor: '#FFFFFF',
+          color: '#1E293B',
+        }}
+      />
+    </View>
+  );
 
   const handleCreate = async () => {
     if (saving) return;
 
-    // Check all required fields
+    if (locationLoading) {
+      Alert.alert(
+        'Please Wait',
+        'Your current location is still being detected.'
+      );
+      return;
+    }
+
+    if (!location) {
+      Alert.alert(
+        'Location Required',
+        'Your GPS location is unavailable. Please try getting your location again.'
+      );
+      return;
+    }
+
     const fields = [
       { name: 'Subject', value: subject },
       { name: 'Category', value: category },
@@ -70,11 +181,12 @@ export default function CreateSession({
       { name: 'Start Time', value: startTime },
       { name: 'End Time', value: endTime },
       { name: 'Room', value: room },
+      { name: 'Available Seats', value: seats },
     ];
 
     const missingFields = fields
-      .filter((field) => !field.value.trim())
-      .map((field) => field.name);
+      .filter((item) => !item.value.trim())
+      .map((item) => item.name);
 
     if (missingFields.length > 0) {
       Alert.alert(
@@ -85,73 +197,44 @@ export default function CreateSession({
       return;
     }
 
-    // Validate subject
     if (subject.trim().length < 2 || subject.trim().length > 100) {
-      Alert.alert(
-        'Invalid Subject',
-        'Subject must be between 2 and 100 characters.'
-      );
+      Alert.alert('Invalid Subject', 'Subject must be between 2 and 100 characters.');
       return;
     }
 
-    // Validate category
     if (category.trim().length > 50) {
-      Alert.alert(
-        'Invalid Category',
-        'Category must not exceed 50 characters.'
-      );
+      Alert.alert('Invalid Category', 'Category must not exceed 50 characters.');
       return;
     }
 
-    // Validate description
     if (description.trim().length > 500) {
-      Alert.alert(
-        'Invalid Description',
-        'Description must not exceed 500 characters.'
-      );
+      Alert.alert('Invalid Description', 'Description must not exceed 500 characters.');
       return;
     }
 
-    // Validate room
     if (room.trim().length > 50) {
-      Alert.alert(
-        'Invalid Room',
-        'Room must not exceed 50 characters.'
-      );
+      Alert.alert('Invalid Room', 'Room must not exceed 50 characters.');
       return;
     }
 
-    // Validate day
     if (!validDays.includes(day.trim().toLowerCase())) {
-      Alert.alert(
-        'Invalid Day',
-        'Enter a valid day, such as Monday, Tuesday, or Friday.'
-      );
+      Alert.alert('Invalid Day', 'Enter a valid day, such as Monday or Friday.');
       return;
     }
 
-    // Validate time format
     const startMinutes = parseTime(startTime);
     const endMinutes = parseTime(endTime);
 
     if (startMinutes === null || endMinutes === null) {
-      Alert.alert(
-        'Invalid Time',
-        'Use a valid time format, such as 9:00 AM or 14:00.'
-      );
+      Alert.alert('Invalid Time', 'Use a valid format, such as 9:00 AM or 14:00.');
       return;
     }
 
-    // Validate schedule
     if (endMinutes <= startMinutes) {
-      Alert.alert(
-        'Invalid Schedule',
-        'End time must be later than start time.'
-      );
+      Alert.alert('Invalid Schedule', 'End time must be later than start time.');
       return;
     }
 
-    // Validate seats
     const cleanSeats = seats.trim();
     const seatCount = Number(cleanSeats);
 
@@ -160,29 +243,21 @@ export default function CreateSession({
       !Number.isSafeInteger(seatCount) ||
       seatCount < 1
     ) {
-      Alert.alert(
-        'Invalid Seats',
-        'Enter a valid whole number of at least 1 seat.'
-      );
+      Alert.alert('Invalid Seats', 'Enter a valid whole number of at least 1 seat.');
       return;
     }
 
     setSaving(true);
 
     try {
-      // Check authenticated user
       const {
         data: { user },
         error: userError,
       } = await supabase.auth.getUser();
 
       if (userError) throw userError;
+      if (!user) throw new Error('Please log in again.');
 
-      if (!user) {
-        throw new Error('Please log in again.');
-      }
-
-      // Verify tutor role
       const { data: profile, error: profileError } = await supabase
         .from('user_roles')
         .select('role')
@@ -195,12 +270,14 @@ export default function CreateSession({
         throw new Error('Only tutors can create sessions.');
       }
 
-      // Create tutoring session
       const { error } = await supabase
         .from('sessions')
         .insert({
           subject: subject.trim(),
-          tutor: user.user_metadata?.full_name || user.email || 'Tutor',
+          tutor:
+            user.user_metadata?.full_name ||
+            user.email ||
+            'Tutor',
           tutor_id: user.id,
           category: category.trim(),
           description: description.trim(),
@@ -209,9 +286,9 @@ export default function CreateSession({
           end_time: endTime.trim(),
           room: room.trim(),
           seats: seatCount,
-          lat: 0,
-          lng: 0,
-          color: '#2563EB',
+          lat: location.latitude,
+          lng: location.longitude,
+          color: selectedColor,
         });
 
       if (error) throw error;
@@ -225,123 +302,184 @@ export default function CreateSession({
     } catch (error: any) {
       Alert.alert(
         'Create Session Failed',
-        error?.message || 'Unable to create your session. Please try again.'
+        error?.message ||
+          'Unable to create your session. Please try again.'
       );
     } finally {
       setSaving(false);
     }
   };
 
-  const field = (
-    label: string,
-    value: string,
-    onChangeText: (value: string) => void,
-    placeholder: string
-  ) => (
-    <View style={{ marginBottom: 14 }}>
-      <Text style={{ fontWeight: '600', marginBottom: 6 }}>
-        {label}
-      </Text>
-
-      <TextInput
-        value={value}
-        onChangeText={onChangeText}
-        placeholder={placeholder}
-        editable={!saving}
-        style={{
-          borderWidth: 1,
-          borderColor: '#CBD5E1',
-          borderRadius: 10,
-          padding: 12,
-          backgroundColor: '#FFFFFF',
-        }}
-      />
-    </View>
-  );
-
   return (
-    <ScrollView keyboardShouldPersistTaps="handled">
+    <ScrollView
+      keyboardShouldPersistTaps="handled"
+      showsVerticalScrollIndicator={false}
+    >
       <Text
         style={{
           fontSize: 24,
           fontWeight: 'bold',
           color: '#1E3A8A',
-          marginBottom: 20,
+          marginBottom: 8,
         }}
       >
         Create Tutoring Session
       </Text>
 
+      <Text style={{ color: '#64748B', marginBottom: 20 }}>
+        Fill in the details to create your tutoring session.
+      </Text>
+
       {field('Subject', subject, setSubject, 'e.g. Programming')}
-
       {field('Category', category, setCategory, 'e.g. IT')}
-
-      {field(
-        'Description',
-        description,
-        setDescription,
-        'Session details'
-      )}
-
+      {field('Description', description, setDescription, 'Session details')}
       {field('Day', day, setDay, 'e.g. Monday')}
-
-      {field(
-        'Start Time',
-        startTime,
-        setStartTime,
-        'e.g. 9:00 AM'
-      )}
-
-      {field(
-        'End Time',
-        endTime,
-        setEndTime,
-        'e.g. 10:00 AM'
-      )}
-
+      {field('Start Time', startTime, setStartTime, 'e.g. 9:00 AM')}
+      {field('End Time', endTime, setEndTime, 'e.g. 10:00 AM')}
       {field('Room', room, setRoom, 'e.g. Room 301')}
+      {field('Available Seats', seats, setSeats, 'e.g. 10', 'number-pad')}
 
-      <View style={{ marginBottom: 14 }}>
-        <Text style={{ fontWeight: '600', marginBottom: 6 }}>
-          Available Seats
+      {/* AUTOMATIC GPS LOCATION */}
+      <View
+        style={{
+          backgroundColor: '#EFF6FF',
+          padding: 15,
+          borderRadius: 12,
+          marginTop: 5,
+          marginBottom: 15,
+        }}
+      >
+        <Text
+          style={{
+            fontSize: 17,
+            fontWeight: 'bold',
+            color: '#1E3A8A',
+            marginBottom: 8,
+          }}
+        >
+          Tutoring Room Location
         </Text>
 
-        <TextInput
-          value={seats}
-          onChangeText={(value) =>
-            setSeats(value.replace(/\D/g, ''))
-          }
-          placeholder="e.g. 10"
-          keyboardType="number-pad"
-          editable={!saving}
+        <Text
           style={{
-            borderWidth: 1,
-            borderColor: '#CBD5E1',
-            borderRadius: 10,
-            padding: 12,
-            backgroundColor: '#FFFFFF',
+            color: '#64748B',
+            fontSize: 12,
+            lineHeight: 18,
+            marginBottom: 12,
           }}
-        />
+        >
+          Your current GPS location will automatically be captured and
+          saved as the tutoring room location. This will be used to
+          verify student check-in within 200 meters.
+        </Text>
+
+        {locationLoading ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <ActivityIndicator color="#2563EB" />
+            <Text style={{ color: '#2563EB', marginLeft: 10 }}>
+              Detecting your current location...
+            </Text>
+          </View>
+        ) : location ? (
+          <View>
+            <Text style={{ color: '#15803D', fontWeight: 'bold' }}>
+              GPS Location Captured
+            </Text>
+            <Text style={{ color: '#334155', marginTop: 5 }}>
+              Latitude: {location.latitude.toFixed(6)}
+            </Text>
+            <Text style={{ color: '#334155' }}>
+              Longitude: {location.longitude.toFixed(6)}
+            </Text>
+          </View>
+        ) : (
+          <Text style={{ color: '#DC2626', marginBottom: 10 }}>
+            {locationError}
+          </Text>
+        )}
+
+        <TouchableOpacity
+          onPress={captureLocation}
+          disabled={locationLoading || saving}
+          style={{
+            backgroundColor: '#2563EB',
+            padding: 11,
+            borderRadius: 8,
+            marginTop: 12,
+            opacity: locationLoading || saving ? 0.6 : 1,
+          }}
+        >
+          <Text style={{ color: '#FFFFFF', textAlign: 'center', fontWeight: 'bold' }}>
+            {locationLoading ? 'GETTING LOCATION...' : 'REFRESH GPS LOCATION'}
+          </Text>
+        </TouchableOpacity>
       </View>
 
+      {/* SESSION COLOR */}
+      <View style={{ marginBottom: 20 }}>
+        <Text
+          style={{
+            fontWeight: 'bold',
+            color: '#1E3A8A',
+            marginBottom: 8,
+          }}
+        >
+          Session Card Color
+        </Text>
+
+        <Text style={{ color: '#64748B', marginBottom: 12 }}>
+          Choose a color for your session.
+        </Text>
+
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+          {colorOptions.map((color) => (
+            <TouchableOpacity
+              key={color}
+              onPress={() => setSelectedColor(color)}
+              disabled={saving}
+              accessibilityLabel={`Select color ${color}`}
+              style={{
+                width: 43,
+                height: 43,
+                borderRadius: 22,
+                backgroundColor: color,
+                borderWidth: selectedColor === color ? 4 : 1,
+                borderColor: selectedColor === color ? '#1E293B' : '#CBD5E1',
+              }}
+            />
+          ))}
+        </View>
+
+        <View
+          style={{
+            backgroundColor: selectedColor,
+            padding: 14,
+            borderRadius: 10,
+            marginTop: 15,
+          }}
+        >
+          <Text style={{ color: '#FFFFFF', fontWeight: 'bold' }}>
+            Session Color Preview
+          </Text>
+          <Text style={{ color: '#FFFFFF', marginTop: 4 }}>
+            {selectedColor}
+          </Text>
+        </View>
+      </View>
+
+      {/* CREATE SESSION */}
       <TouchableOpacity
         onPress={handleCreate}
-        disabled={saving}
+        disabled={saving || locationLoading || !location}
         style={{
           backgroundColor: '#2563EB',
           padding: 15,
           borderRadius: 10,
           marginTop: 8,
-          opacity: saving ? 0.6 : 1,
+          opacity: saving || locationLoading || !location ? 0.6 : 1,
         }}
       >
-        <Text
-          style={{
-            color: '#FFFFFF',
-            textAlign: 'center',
-            fontWeight: 'bold',
-          }}
-        >
+        <Text style={{ color: '#FFFFFF', textAlign: 'center', fontWeight: 'bold' }}>
           {saving ? 'CREATING...' : 'CREATE SESSION'}
         </Text>
       </TouchableOpacity>
@@ -349,9 +487,9 @@ export default function CreateSession({
       <TouchableOpacity
         onPress={onBack}
         disabled={saving}
-        style={{ padding: 15, marginTop: 8 }}
+        style={{ padding: 15, marginTop: 8, marginBottom: 20 }}
       >
-        <Text style={{ color: '#2563EB', textAlign: 'center' }}>
+        <Text style={{ color: '#2563EB', textAlign: 'center', fontWeight: 'bold' }}>
           BACK
         </Text>
       </TouchableOpacity>

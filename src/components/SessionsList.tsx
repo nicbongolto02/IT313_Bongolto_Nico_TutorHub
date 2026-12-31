@@ -24,7 +24,6 @@ export default function SessionsList({
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
 
-  // Get unique categories
   const categories = useMemo(() => {
     const uniqueCategories = Array.from(
       new Set(
@@ -40,7 +39,6 @@ export default function SessionsList({
     ];
   }, [sessions]);
 
-  // Filter sessions using search and category
   const filteredSessions = useMemo(() => {
     const searchText = search.trim().toLowerCase();
 
@@ -57,8 +55,7 @@ export default function SessionsList({
         .toLowerCase();
 
       const matchesSearch =
-        searchText.length === 0 ||
-        searchableText.includes(searchText);
+        !searchText || searchableText.includes(searchText);
 
       const matchesCategory =
         selectedCategory === 'All' ||
@@ -76,22 +73,18 @@ export default function SessionsList({
   const hasFilters =
     search.trim().length > 0 || selectedCategory !== 'All';
 
-  // Loading state
   if (isLoading) {
     return (
-      <View
-        style={{
-          backgroundColor: '#EFF6FF',
-          padding: 20,
-          borderRadius: 12,
-          alignItems: 'center',
-          marginVertical: 15,
-        }}
-      >
+      <View style={{
+        backgroundColor: '#EFF6FF',
+        padding: 20,
+        borderRadius: 12,
+        alignItems: 'center',
+        marginVertical: 15,
+      }}>
         <Text style={{ color: '#2563EB', fontWeight: 'bold' }}>
           Loading tutoring sessions...
         </Text>
-
         <Text style={{ color: '#64748B', marginTop: 5 }}>
           Please wait while we load available sessions.
         </Text>
@@ -99,39 +92,26 @@ export default function SessionsList({
     );
   }
 
-  // Error state
   if (error && (!sessions || sessions.length === 0)) {
     return (
-      <View
-        style={{
-          backgroundColor: '#FEF2F2',
-          padding: 18,
-          borderRadius: 12,
-          marginVertical: 15,
-          alignItems: 'center',
-        }}
-      >
-        <Text
-          style={{
-            color: '#DC2626',
-            fontSize: 17,
-            fontWeight: 'bold',
-          }}
-        >
+      <View style={{
+        backgroundColor: '#FEF2F2',
+        padding: 18,
+        borderRadius: 12,
+        marginVertical: 15,
+        alignItems: 'center',
+      }}>
+        <Text style={{ color: '#DC2626', fontSize: 17, fontWeight: 'bold' }}>
           Unable to Load Sessions
         </Text>
-
-        <Text
-          style={{
-            color: '#7F1D1D',
-            textAlign: 'center',
-            marginTop: 8,
-            marginBottom: 15,
-          }}
-        >
+        <Text style={{
+          color: '#7F1D1D',
+          textAlign: 'center',
+          marginTop: 8,
+          marginBottom: 15,
+        }}>
           Please check your internet connection and try again.
         </Text>
-
         <TouchableOpacity
           onPress={() => refetch()}
           disabled={isFetching}
@@ -140,7 +120,6 @@ export default function SessionsList({
             paddingVertical: 11,
             paddingHorizontal: 25,
             borderRadius: 8,
-            opacity: isFetching ? 0.6 : 1,
           }}
         >
           <Text style={{ color: '#FFFFFF', fontWeight: 'bold' }}>
@@ -153,13 +132,11 @@ export default function SessionsList({
 
   return (
     <View style={{ marginBottom: 15 }}>
-      <Text
-        style={{
-          fontSize: 20,
-          fontWeight: 'bold',
-          color: '#1E3A8A',
-        }}
-      >
+      <Text style={{
+        fontSize: 20,
+        fontWeight: 'bold',
+        color: '#1E3A8A',
+      }}>
         Available Tutoring Sessions
       </Text>
 
@@ -167,7 +144,6 @@ export default function SessionsList({
         Find a tutor and choose a session that suits your schedule.
       </Text>
 
-      {/* Search */}
       <TextInput
         value={search}
         onChangeText={setSearch}
@@ -185,15 +161,12 @@ export default function SessionsList({
         }}
       />
 
-      {/* Category Filter */}
-      <Text
-        style={{
-          fontWeight: 'bold',
-          color: '#1E3A8A',
-          marginTop: 18,
-          marginBottom: 10,
-        }}
-      >
+      <Text style={{
+        fontWeight: 'bold',
+        color: '#1E3A8A',
+        marginTop: 18,
+        marginBottom: 10,
+      }}>
         Filter by Category
       </Text>
 
@@ -204,9 +177,7 @@ export default function SessionsList({
             onPress={() => setSelectedCategory(category)}
             style={{
               backgroundColor:
-                selectedCategory === category
-                  ? '#2563EB'
-                  : '#E2E8F0',
+                selectedCategory === category ? '#2563EB' : '#E2E8F0',
               paddingVertical: 9,
               paddingHorizontal: 14,
               borderRadius: 20,
@@ -214,22 +185,16 @@ export default function SessionsList({
               marginBottom: 8,
             }}
           >
-            <Text
-              style={{
-                color:
-                  selectedCategory === category
-                    ? '#FFFFFF'
-                    : '#1E293B',
-                fontWeight: '600',
-              }}
-            >
+            <Text style={{
+              color: selectedCategory === category ? '#FFFFFF' : '#1E293B',
+              fontWeight: '600',
+            }}>
               {category}
             </Text>
           </TouchableOpacity>
         ))}
       </View>
 
-      {/* Clear Filters */}
       {hasFilters && (
         <TouchableOpacity
           onPress={clearFilters}
@@ -241,16 +206,13 @@ export default function SessionsList({
         </TouchableOpacity>
       )}
 
-      {/* Session Count */}
-      <View
-        style={{
-          backgroundColor: '#DBEAFE',
-          padding: 12,
-          borderRadius: 8,
-          marginTop: 10,
-          marginBottom: 5,
-        }}
-      >
+      <View style={{
+        backgroundColor: '#DBEAFE',
+        padding: 12,
+        borderRadius: 8,
+        marginTop: 10,
+        marginBottom: 5,
+      }}>
         <Text style={{ color: '#1E3A8A', fontWeight: 'bold' }}>
           {filteredSessions.length} session(s) found
         </Text>
@@ -262,170 +224,127 @@ export default function SessionsList({
         </Text>
       )}
 
-      {/* No Sessions */}
       {(sessions ?? []).length === 0 ? (
-        <View
-          style={{
-            backgroundColor: '#F1F5F9',
-            padding: 20,
-            borderRadius: 12,
-            marginTop: 15,
-            alignItems: 'center',
-          }}
-        >
-          <Text
-            style={{
-              fontWeight: 'bold',
-              color: '#1E3A8A',
-              fontSize: 17,
-            }}
-          >
+        <View style={{
+          backgroundColor: '#F1F5F9',
+          padding: 20,
+          borderRadius: 12,
+          marginTop: 15,
+          alignItems: 'center',
+        }}>
+          <Text style={{ fontWeight: 'bold', color: '#1E3A8A', fontSize: 17 }}>
             No Sessions Available
           </Text>
-
-          <Text
-            style={{
-              color: '#64748B',
-              textAlign: 'center',
-              marginTop: 8,
-            }}
-          >
+          <Text style={{ color: '#64748B', textAlign: 'center', marginTop: 8 }}>
             There are currently no tutoring sessions available.
             Please check again later.
           </Text>
         </View>
       ) : filteredSessions.length === 0 ? (
-        // No Matching Results
-        <View
-          style={{
-            backgroundColor: '#F1F5F9',
-            padding: 20,
-            borderRadius: 12,
-            marginTop: 15,
-            alignItems: 'center',
-          }}
-        >
-          <Text
-            style={{
-              fontWeight: 'bold',
-              color: '#1E3A8A',
-              fontSize: 17,
-            }}
-          >
+        <View style={{
+          backgroundColor: '#F1F5F9',
+          padding: 20,
+          borderRadius: 12,
+          marginTop: 15,
+          alignItems: 'center',
+        }}>
+          <Text style={{ fontWeight: 'bold', color: '#1E3A8A', fontSize: 17 }}>
             No Matching Sessions
           </Text>
-
-          <Text
-            style={{
-              color: '#64748B',
-              textAlign: 'center',
-              marginTop: 8,
-            }}
-          >
+          <Text style={{ color: '#64748B', textAlign: 'center', marginTop: 8 }}>
             No tutoring sessions match your search or selected category.
           </Text>
-
-          <TouchableOpacity
-            onPress={clearFilters}
-            style={{ marginTop: 12 }}
-          >
+          <TouchableOpacity onPress={clearFilters} style={{ marginTop: 12 }}>
             <Text style={{ color: '#2563EB', fontWeight: 'bold' }}>
               CLEAR FILTERS
             </Text>
           </TouchableOpacity>
         </View>
       ) : (
-        // Session Cards
-        filteredSessions.map((session: any) => (
-          <TouchableOpacity
-            key={session.id}
-            onPress={() => onSelectSession(session)}
-            activeOpacity={0.8}
-            style={{
-              backgroundColor: '#F1F5F9',
-              padding: 16,
-              borderRadius: 12,
-              marginTop: 12,
-              borderLeftWidth: 4,
-              borderLeftColor: '#2563EB',
-            }}
-          >
-            <Text
+        filteredSessions.map((session: any) => {
+          // Use the tutor's selected color, with blue as fallback.
+          const sessionColor =
+            typeof session.color === 'string' &&
+            /^#[0-9A-Fa-f]{6}$/.test(session.color)
+              ? session.color
+              : '#2563EB';
+
+          return (
+            <TouchableOpacity
+              key={session.id}
+              onPress={() => onSelectSession(session)}
+              activeOpacity={0.8}
               style={{
+                backgroundColor: `${sessionColor}18`,
+                padding: 16,
+                borderRadius: 12,
+                marginTop: 12,
+                borderLeftWidth: 5,
+                borderLeftColor: sessionColor,
+              }}
+            >
+              <Text style={{
                 fontWeight: 'bold',
                 fontSize: 18,
                 color: '#1E3A8A',
-              }}
-            >
-              {session.subject || 'Untitled Session'}
-            </Text>
+              }}>
+                {session.subject || 'Untitled Session'}
+              </Text>
 
-            <Text style={{ marginTop: 8, color: '#334155' }}>
-              Tutor: {session.tutor || 'Not specified'}
-            </Text>
+              <Text style={{ marginTop: 8, color: '#334155' }}>
+                Tutor: {session.tutor || 'Not specified'}
+              </Text>
 
-            <Text style={{ marginTop: 5, color: '#334155' }}>
-              Day: {session.day || 'Not specified'}
-            </Text>
+              <Text style={{ marginTop: 5, color: '#334155' }}>
+                Day: {session.day || 'Not specified'}
+              </Text>
 
-            <Text style={{ marginTop: 5, color: '#334155' }}>
-              Time: {session.start_time || 'N/A'} - {session.end_time || 'N/A'}
-            </Text>
+              <Text style={{ marginTop: 5, color: '#334155' }}>
+                Time: {session.start_time || 'N/A'} - {session.end_time || 'N/A'}
+              </Text>
 
-            <Text style={{ marginTop: 5, color: '#334155' }}>
-              Room: {session.room || 'Not specified'}
-            </Text>
+              <Text style={{ marginTop: 5, color: '#334155' }}>
+                Room: {session.room || 'Not specified'}
+              </Text>
 
-            <Text style={{ marginTop: 5, color: '#334155' }}>
-              Seat Capacity: {session.seats ?? 'Not specified'}
-            </Text>
+              <Text style={{ marginTop: 5, color: '#334155' }}>
+                Seat Capacity: {session.seats ?? 'Not specified'}
+              </Text>
 
-            <View
-              style={{
-                backgroundColor: '#DBEAFE',
+              <View style={{
+                backgroundColor: sessionColor,
                 alignSelf: 'flex-start',
                 paddingVertical: 6,
                 paddingHorizontal: 12,
                 borderRadius: 20,
                 marginTop: 10,
-              }}
-            >
-              <Text
-                style={{
-                  color: '#1D4ED8',
-                  fontWeight: 'bold',
-                }}
-              >
-                {session.category || 'General'}
-              </Text>
-            </View>
+              }}>
+                <Text style={{ color: '#FFFFFF', fontWeight: 'bold' }}>
+                  {session.category || 'General'}
+                </Text>
+              </View>
 
-            {session.description ? (
-              <Text
-                numberOfLines={3}
-                style={{
-                  color: '#64748B',
-                  marginTop: 10,
-                }}
-              >
-                {session.description}
-              </Text>
-            ) : null}
+              {session.description ? (
+                <Text
+                  numberOfLines={3}
+                  style={{ color: '#64748B', marginTop: 10 }}
+                >
+                  {session.description}
+                </Text>
+              ) : null}
 
-            <Text
-              style={{
-                color: '#2563EB',
+              <Text style={{
+                color: sessionColor,
                 fontWeight: 'bold',
                 marginTop: 12,
-              }}
-            >
-              VIEW SESSION DETAILS →
-            </Text>
-          </TouchableOpacity>
-        ))
+              }}>
+                VIEW SESSION DETAILS →
+              </Text>
+            </TouchableOpacity>
+          );
+        })
       )}
 
-      {/* Refresh */}
       <TouchableOpacity
         onPress={() => refetch()}
         disabled={isFetching}
@@ -437,13 +356,11 @@ export default function SessionsList({
           opacity: isFetching ? 0.6 : 1,
         }}
       >
-        <Text
-          style={{
-            color: '#FFFFFF',
-            textAlign: 'center',
-            fontWeight: 'bold',
-          }}
-        >
+        <Text style={{
+          color: '#FFFFFF',
+          textAlign: 'center',
+          fontWeight: 'bold',
+        }}>
           {isFetching ? 'REFRESHING...' : 'REFRESH SESSIONS'}
         </Text>
       </TouchableOpacity>
