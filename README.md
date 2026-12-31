@@ -534,7 +534,7 @@ These solutions helped improve screen navigation and data consistency throughout
 
 Expo / EAS Preview Build:
 
-[Add your actual preview build link here.]
+(https://expo.dev/accounts/nicobongolto/projects/TutorHub/builds/d3645044-9511-479b-a993-b34e2e07cac1)
 
 14. GitHub Repository
 
