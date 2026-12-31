@@ -1,3 +1,4 @@
+
 import TutorMessages from './src/screens/TutorMessages';
 import MySchedule from './src/screens/MySchedule';
 import MyStudents from './src/screens/MyStudents';
@@ -91,7 +92,10 @@ function Button({
   onPress: () => void;
 }) {
   return (
-    <TouchableOpacity style={styles.button} onPress={onPress}>
+    <TouchableOpacity
+      style={styles.button}
+      onPress={onPress}
+    >
       <Text style={styles.buttonText}>{title}</Text>
     </TouchableOpacity>
   );
@@ -105,6 +109,7 @@ export default function App() {
   const [password, setPassword] = useState('');
 
   const [selectedSession, setSelectedSession] = useState<any>(null);
+
   const [selectedTutor, setSelectedTutor] =
     useState<{ user_id: string; full_name: string } | null>(null);
 
@@ -199,6 +204,8 @@ export default function App() {
     setPassword('');
     setName('');
     setRole('Student');
+    setSelectedTutor(null);
+    setSelectedSession(null);
     setScreen('login');
   };
 
@@ -227,7 +234,12 @@ export default function App() {
   );
 
   const renderBottomNav = () => (
-  <View style={[styles.bottomNavigation, role === 'Student' && styles.studentBottomNavigation]}>
+    <View
+      style={[
+        styles.bottomNavigation,
+        role === 'Student' && styles.studentBottomNavigation,
+      ]}
+    >
       <TouchableOpacity
         style={styles.navItem}
         onPress={() => setScreen('dashboard')}
@@ -239,7 +251,9 @@ export default function App() {
       <TouchableOpacity
         style={styles.navItem}
         onPress={() =>
-          setScreen(role === 'Tutor' ? 'myTutorSessions' : 'availableSessions')
+          setScreen(
+            role === 'Tutor' ? 'myTutorSessions' : 'availableSessions'
+          )
         }
       >
         <BookOpen size={23} color="#64748B" />
@@ -283,6 +297,7 @@ export default function App() {
             styles.content,
             screen === 'dashboard' && styles.dashboardContent,
           ]}
+          keyboardShouldPersistTaps="handled"
         >
           {screen !== 'dashboard' && (
             <View style={styles.header}>
@@ -291,12 +306,14 @@ export default function App() {
               </View>
 
               <Text style={styles.appName}>TutorHub</Text>
+
               <Text style={styles.tagline}>
                 Learn together, grow together at USTP Villanueva Campus.
               </Text>
             </View>
           )}
 
+          {/* LOGIN */}
           {screen === 'login' && (
             <View style={styles.card}>
               <Text style={styles.heading}>Welcome Back!</Text>
@@ -356,6 +373,7 @@ export default function App() {
             </View>
           )}
 
+          {/* SIGN UP */}
           {screen === 'signup' && (
             <View style={styles.card}>
               <Text style={styles.heading}>Create Account</Text>
@@ -417,6 +435,7 @@ export default function App() {
             </View>
           )}
 
+          {/* FORGOT PASSWORD */}
           {screen === 'forgot' && (
             <View style={styles.card}>
               <Text style={styles.heading}>Forgot Password?</Text>
@@ -440,14 +459,17 @@ export default function App() {
             </View>
           )}
 
+          {/* DASHBOARD */}
           {screen === 'dashboard' && (
             <View style={styles.tutorDashboard}>
               <View style={styles.dashboardHeader}>
                 <View>
                   <Text style={styles.smallGreeting}>TUTORHUB</Text>
+
                   <Text style={styles.dashboardWelcome}>
                     Hello, {name.trim() || role}!
                   </Text>
+
                   <Text style={styles.dashboardSubtitle}>
                     {role === 'Tutor'
                       ? 'Ready to help students learn today?'
@@ -479,7 +501,10 @@ export default function App() {
                 </Text>
 
                 <TouchableOpacity
-                  style={[styles.createButton, role === 'Student' && styles.studentCreateButton]}
+                  style={[
+                    styles.createButton,
+                    role === 'Student' && styles.studentCreateButton,
+                  ]}
                   onPress={() =>
                     setScreen(
                       role === 'Tutor' ? 'createSession' : 'availableSessions'
@@ -494,20 +519,18 @@ export default function App() {
                 </TouchableOpacity>
               </View>
 
-            {role === 'Tutor' && (
-              <View style={{ marginBottom: 20 }}>
-                <Text style={styles.sectionTitle}>
-                  Tutor Tools
-                </Text>
+              {role === 'Tutor' && (
+                <View style={{ marginBottom: 20 }}>
+                  <Text style={styles.sectionTitle}>Tutor Tools</Text>
 
-                {renderDashboardItem(
-                  'My Schedule',
-                  'View and manage your tutoring schedule.',
-                  'S',
-                  'mySchedule'
-                )}
-              </View>
-            )}
+                  {renderDashboardItem(
+                    'My Schedule',
+                    'View and manage your tutoring schedule.',
+                    'S',
+                    'mySchedule'
+                  )}
+                </View>
+              )}
 
               {role === 'Student' && (
                 <>
@@ -515,6 +538,7 @@ export default function App() {
                     <Text style={styles.studentSectionTitle}>
                       Your Learning Space
                     </Text>
+
                     <Text style={styles.studentSectionSubtitle}>
                       Keep track of the sessions you have booked.
                     </Text>
@@ -532,6 +556,7 @@ export default function App() {
                       <Text style={styles.studentLearningTitle}>
                         My Learning Sessions
                       </Text>
+
                       <Text style={styles.studentLearningDescription}>
                         View your upcoming and completed sessions.
                       </Text>
@@ -546,9 +571,11 @@ export default function App() {
             </View>
           )}
 
+          {/* MY SCHEDULE */}
           {screen === 'mySchedule' && (
             <View style={styles.card}>
               <MySchedule />
+
               <Button
                 title="BACK TO DASHBOARD"
                 onPress={() => setScreen('dashboard')}
@@ -556,17 +583,20 @@ export default function App() {
             </View>
           )}
 
+          {/* TUTOR MESSAGES */}
           {screen === 'tutorMessages' && (
             <View style={styles.card}>
-              <TutorMessages      
+              <TutorMessages
                 onBackToDashboard={() => setScreen('dashboard')}
               />
             </View>
           )}
 
+          {/* MY STUDENTS */}
           {screen === 'myStudents' && (
             <View style={styles.card}>
               <MyStudents />
+
               <Button
                 title="BACK TO DASHBOARD"
                 onPress={() => setScreen('dashboard')}
@@ -574,9 +604,11 @@ export default function App() {
             </View>
           )}
 
+          {/* MY TUTOR SESSIONS */}
           {screen === 'myTutorSessions' && (
             <View style={styles.card}>
               <MyTutorSessions />
+
               <Button
                 title="BACK TO DASHBOARD"
                 onPress={() => setScreen('dashboard')}
@@ -584,6 +616,7 @@ export default function App() {
             </View>
           )}
 
+          {/* CREATE SESSION */}
           {screen === 'createSession' && (
             <View style={styles.card}>
               <CreateSession
@@ -592,19 +625,16 @@ export default function App() {
                   await queryClient.invalidateQueries({
                     queryKey: ['sessions'],
                   });
+
                   setScreen('dashboard');
                 }}
               />
             </View>
           )}
 
+          {/* AVAILABLE SESSIONS */}
           {screen === 'availableSessions' && (
             <View style={styles.card}>
-              <Text style={styles.heading}>Available Sessions</Text>
-              <Text style={styles.description}>
-                Browse and choose a tutoring session.
-              </Text>
-
               <SessionsList
                 onSelectSession={(session) => {
                   setSelectedSession(session);
@@ -619,46 +649,202 @@ export default function App() {
             </View>
           )}
 
+          {/* IMPROVED SESSION DETAILS */}
           {screen === 'sessionDetails' && selectedSession && (
             <View style={styles.card}>
-              <Text style={styles.heading}>
-                {selectedSession.subject}
+              <TouchableOpacity
+                onPress={() => setScreen('availableSessions')}
+                style={{ marginBottom: 18 }}
+              >
+                <Text
+                  style={{
+                    color: '#2563EB',
+                    fontWeight: 'bold',
+                  }}
+                >
+                  ← BACK TO AVAILABLE SESSIONS
+                </Text>
+              </TouchableOpacity>
+
+              <Text
+                style={{
+                  color: '#64748B',
+                  fontSize: 12,
+                  fontWeight: 'bold',
+                  letterSpacing: 1,
+                  marginBottom: 8,
+                }}
+              >
+                SESSION DETAILS
               </Text>
 
-              <Text style={styles.description}>
-                Tutor: {selectedSession.tutor}
+              <Text
+                style={{
+                  fontSize: 25,
+                  fontWeight: 'bold',
+                  color: '#1E3A8A',
+                }}
+              >
+                {selectedSession.subject || 'Tutoring Session'}
               </Text>
 
-              <Text>Category: {selectedSession.category}</Text>
-              <Text>Day: {selectedSession.day}</Text>
-              <Text>
-                Time: {selectedSession.start_time} - {selectedSession.end_time}
-              </Text>
-              <Text>Room: {selectedSession.room}</Text>
-              <Text>Available Seats: {selectedSession.seats}</Text>
+              <View
+                style={{
+                  alignSelf: 'flex-start',
+                  backgroundColor: '#DBEAFE',
+                  paddingVertical: 7,
+                  paddingHorizontal: 13,
+                  borderRadius: 20,
+                  marginTop: 12,
+                  marginBottom: 20,
+                }}
+              >
+                <Text
+                  style={{
+                    color: '#1D4ED8',
+                    fontWeight: 'bold',
+                  }}
+                >
+                  {selectedSession.category || 'General'}
+                </Text>
+              </View>
 
-              <Button
-                title="BOOK THIS SESSION"
+              {/* Tutor Information */}
+              <View style={styles.detailSection}>
+                <Text style={styles.detailLabel}>TUTOR</Text>
+
+                <Text style={styles.detailValue}>
+                  {selectedSession.tutor || 'Not specified'}
+                </Text>
+              </View>
+
+              {/* Schedule Information */}
+              <View style={styles.detailSection}>
+                <Text style={styles.detailLabel}>SCHEDULE</Text>
+
+                <Text style={styles.detailValue}>
+                  {selectedSession.day || 'Not specified'}
+                </Text>
+              </View>
+
+              <View style={styles.detailSection}>
+                <Text style={styles.detailLabel}>TIME</Text>
+
+                <Text style={styles.detailValue}>
+                  {selectedSession.start_time || 'N/A'} - {selectedSession.end_time || 'N/A'}
+                </Text>
+              </View>
+
+              {/* Location */}
+              <View style={styles.detailSection}>
+                <Text style={styles.detailLabel}>ROOM</Text>
+
+                <Text style={styles.detailValue}>
+                  {selectedSession.room || 'Not specified'}
+                </Text>
+              </View>
+
+              {/* Seat Capacity */}
+              <View style={styles.detailSection}>
+                <Text style={styles.detailLabel}>SEAT CAPACITY</Text>
+
+                <Text style={styles.detailValue}>
+                  {selectedSession.seats ?? 'Not specified'} seat(s)
+                </Text>
+
+                <Text style={styles.detailHint}>
+                  This is the session's listed capacity.
+                </Text>
+              </View>
+
+              {/* Description */}
+              <View
+                style={{
+                  backgroundColor: '#EFF6FF',
+                  padding: 16,
+                  borderRadius: 12,
+                  marginTop: 8,
+                  marginBottom: 20,
+                }}
+              >
+                <Text style={styles.detailLabel}>
+                  ABOUT THIS SESSION
+                </Text>
+
+                <Text
+                  style={{
+                    color: '#334155',
+                    lineHeight: 22,
+                    marginTop: 8,
+                    fontSize: 14,
+                  }}
+                >
+                  {selectedSession.description?.trim() ||
+                    'No additional session description provided.'}
+                </Text>
+              </View>
+
+              {/* Booking Action */}
+              <TouchableOpacity
                 onPress={() => setScreen('bookSession')}
-              />
+                activeOpacity={0.8}
+                style={{
+                  backgroundColor: '#2563EB',
+                  padding: 16,
+                  borderRadius: 10,
+                  marginTop: 5,
+                }}
+              >
+                <Text
+                  style={{
+                    color: '#FFFFFF',
+                    textAlign: 'center',
+                    fontWeight: 'bold',
+                    fontSize: 16,
+                  }}
+                >
+                  BOOK THIS SESSION
+                </Text>
+              </TouchableOpacity>
 
-              <Button
-                title="BACK TO DASHBOARD"
-                onPress={() => setScreen('dashboard')}
-              />
+              <TouchableOpacity
+                onPress={() => setScreen('availableSessions')}
+                style={{
+                  padding: 14,
+                  marginTop: 5,
+                }}
+              >
+                <Text
+                  style={{
+                    color: '#2563EB',
+                    textAlign: 'center',
+                    fontWeight: 'bold',
+                  }}
+                >
+                  BACK TO AVAILABLE SESSIONS
+                </Text>
+              </TouchableOpacity>
             </View>
           )}
 
+          {/* BOOK SESSION */}
           {screen === 'bookSession' && selectedSession && (
             <View style={styles.card}>
               <BookSession
                 session={selectedSession}
                 onBack={() => setScreen('sessionDetails')}
-                onBooked={() => setScreen('myLearningSessions')}
+                onBooked={async () => {
+                  await queryClient.invalidateQueries({
+                    queryKey: ['myBookings'],
+                  });
+
+                  setScreen('myLearningSessions');
+                }}
               />
             </View>
           )}
 
+          {/* PROFILE */}
           {screen === 'profile' && (
             <View style={styles.card}>
               <Profile
@@ -668,9 +854,11 @@ export default function App() {
             </View>
           )}
 
+          {/* MY LEARNING SESSIONS */}
           {screen === 'myLearningSessions' && (
             <View style={styles.card}>
               <Text style={styles.heading}>My Learning Sessions</Text>
+
               <Text style={styles.description}>
                 Your booked tutoring sessions will appear here.
               </Text>
@@ -684,9 +872,11 @@ export default function App() {
             </View>
           )}
 
+          {/* MY PROGRESS */}
           {screen === 'myProgress' && (
             <View style={styles.card}>
               <MyProgress />
+
               <Button
                 title="BACK TO DASHBOARD"
                 onPress={() => setScreen('dashboard')}
@@ -694,6 +884,7 @@ export default function App() {
             </View>
           )}
 
+          {/* STUDENT MESSAGES */}
           {screen === 'messages' && (
             <View style={styles.card}>
               <Messages
@@ -706,6 +897,7 @@ export default function App() {
             </View>
           )}
 
+          {/* CHAT */}
           {screen === 'chat' && selectedTutor && (
             <View style={styles.card}>
               <ChatScreen
@@ -723,7 +915,6 @@ export default function App() {
     </QueryClientProvider>
   );
 }
-
 
 const styles = StyleSheet.create({
   tutorDashboard: {
@@ -1169,5 +1360,34 @@ const styles = StyleSheet.create({
     color: '#94A3B8',
     marginTop: 25,
     fontSize: 12,
+  },
+
+  detailSection: {
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#DBEAFE',
+    padding: 14,
+    borderRadius: 10,
+    marginBottom: 10,
+  },
+
+  detailLabel: {
+    color: '#64748B',
+    fontSize: 11,
+    fontWeight: 'bold',
+    letterSpacing: 0.8,
+  },
+
+  detailValue: {
+    color: '#1E293B',
+    fontWeight: '600',
+    fontSize: 16,
+    marginTop: 6,
+  },
+
+  detailHint: {
+    color: '#64748B',
+    fontSize: 11,
+    marginTop: 4,
   },
 });
