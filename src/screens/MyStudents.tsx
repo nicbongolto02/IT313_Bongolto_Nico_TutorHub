@@ -24,10 +24,12 @@ export default function MyStudents() {
       if (userError) throw userError;
       if (!user) throw new Error('Please log in again.');
 
+      // Get bookings for all students
       const { data, error } = await supabase
         .from('bookings')
         .select(`
           id,
+          user_id,
           student_id,
           topic,
           status,
@@ -45,14 +47,57 @@ export default function MyStudents() {
 
       if (error) throw error;
 
-      const myStudents = (data || []).filter(
+      // Keep only bookings for this tutor's sessions
+      const myBookings = (data || []).filter(
         (booking: any) =>
           booking.sessions?.tutor_id === user.id
       );
 
+      // Get unique student user IDs
+      const studentUserIds = [
+        ...new Set(
+          myBookings
+            .map((booking: any) => booking.user_id)
+            .filter(Boolean)
+        ),
+      ];
+
+      // Retrieve student names from profiles
+      let profiles: any[] = [];
+
+      if (studentUserIds.length > 0) {
+        const { data: profileData, error: profileError } =
+          await supabase
+            .from('profiles')
+            .select('user_id, full_name, email')
+            .in('user_id', studentUserIds);
+
+        if (profileError) throw profileError;
+
+        profiles = profileData || [];
+      }
+
+      // Match each booking with the student's profile
+      const myStudents = myBookings.map((booking: any) => {
+        const profile = profiles.find(
+          (item) => item.user_id === booking.user_id
+        );
+
+        return {
+          ...booking,
+          student_name:
+            profile?.full_name ||
+            profile?.email ||
+            `Student ID: ${booking.student_id || 'N/A'}`,
+        };
+      });
+
       setStudents(myStudents);
     } catch (error: any) {
-      Alert.alert('Error', error.message);
+      Alert.alert(
+        'Unable to Load Students',
+        error.message || 'Please try again.'
+      );
     } finally {
       setLoading(false);
     }
@@ -99,11 +144,12 @@ export default function MyStudents() {
                 color: '#1E3A8A',
               }}
             >
-              Student: {item.student_id}
+              Student: {item.student_name}
             </Text>
 
+            <Text>Student ID: {item.student_id}</Text>
             <Text>Subject: {item.sessions?.subject || 'N/A'}</Text>
-            <Text>Topic: {item.topic}</Text>
+            <Text>Topic: {item.topic || 'N/A'}</Text>
             <Text>Day: {item.sessions?.day || 'N/A'}</Text>
 
             <Text>
@@ -123,11 +169,13 @@ export default function MyStudents() {
 
       <TouchableOpacity
         onPress={loadStudents}
+        disabled={loading}
         style={{
           backgroundColor: '#2563EB',
           padding: 13,
           borderRadius: 10,
           marginTop: 10,
+          opacity: loading ? 0.6 : 1,
         }}
       >
         <Text
@@ -137,7 +185,7 @@ export default function MyStudents() {
             fontWeight: 'bold',
           }}
         >
-          REFRESH
+          {loading ? 'LOADING...' : 'REFRESH'}
         </Text>
       </TouchableOpacity>
     </View>
