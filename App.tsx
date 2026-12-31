@@ -557,10 +557,8 @@ export default function App() {
 
           {screen === 'tutorMessages' && (
             <View style={styles.card}>
-              <TutorMessages />
-              <Button
-                title="BACK TO DASHBOARD"
-                onPress={() => setScreen('dashboard')}
+              <TutorMessages      
+                onBackToDashboard={() => setScreen('dashboard')}
               />
             </View>
           )}
