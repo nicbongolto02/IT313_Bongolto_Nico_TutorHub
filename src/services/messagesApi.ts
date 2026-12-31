@@ -1,6 +1,21 @@
 
 import { supabase } from './supabase';
 
+export type RegisteredTutor = {
+  user_id: string;
+  full_name: string;
+};
+
+export async function getRegisteredTutors(): Promise<RegisteredTutor[]> {
+  const { data, error } = await supabase.rpc(
+    'get_registered_tutors'
+  );
+
+  if (error) throw error;
+
+  return (data ?? []) as RegisteredTutor[];
+}
+
 export async function getMyMessages() {
   const { data, error } = await supabase
     .from('messages')
@@ -13,7 +28,7 @@ export async function getMyMessages() {
 }
 
 export async function sendMessage(
-  tutor: string,
+  tutor: RegisteredTutor,
   message: string
 ) {
   const {
@@ -24,30 +39,13 @@ export async function sendMessage(
   if (userError) throw userError;
   if (!user) throw new Error('You must be logged in.');
 
-  // Find the tutor's account using their session.
-  const { data: session, error: sessionError } = await supabase
-    .from('sessions')
-    .select('tutor_id')
-    .eq('tutor', tutor)
-    .not('tutor_id', 'is', null)
-    .limit(1)
-    .maybeSingle();
-
-  if (sessionError) throw sessionError;
-
-  if (!session?.tutor_id) {
-    throw new Error(
-      'This tutor has not connected a tutor account yet.'
-    );
-  }
-
   const { error } = await supabase
     .from('messages')
     .insert({
       student_id: user.id,
-      tutor_id: session.tutor_id,
-      tutor: tutor,
-      message: message,
+      tutor_id: tutor.user_id,
+      tutor: tutor.full_name,
+      message: message.trim(),
       sender: 'student',
     });
 

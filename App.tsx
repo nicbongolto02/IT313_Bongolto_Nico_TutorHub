@@ -105,7 +105,8 @@ export default function App() {
   const [password, setPassword] = useState('');
 
   const [selectedSession, setSelectedSession] = useState<any>(null);
-  const [selectedTutor, setSelectedTutor] = useState('');
+  const [selectedTutor, setSelectedTutor] =
+    useState<{ user_id: string; full_name: string } | null>(null);
 
   const handleLogin = async () => {
     if (!email.trim() || !password.trim()) {
@@ -705,7 +706,7 @@ export default function App() {
             </View>
           )}
 
-          {screen === 'chat' && (
+          {screen === 'chat' && selectedTutor && (
             <View style={styles.card}>
               <ChatScreen
                 tutor={selectedTutor}
