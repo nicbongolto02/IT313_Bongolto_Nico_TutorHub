@@ -493,6 +493,21 @@ export default function App() {
                 </TouchableOpacity>
               </View>
 
+            {role === 'Tutor' && (
+              <View style={{ marginBottom: 20 }}>
+                <Text style={styles.sectionTitle}>
+                  Tutor Tools
+                </Text>
+
+                {renderDashboardItem(
+                  'My Schedule',
+                  'View and manage your tutoring schedule.',
+                  'S',
+                  'mySchedule'
+                )}
+              </View>
+            )}
+
               {role === 'Student' && (
                 <>
                   <View style={styles.studentSectionHeader}>
@@ -942,7 +957,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     borderRadius: 12,
     alignItems: 'center',
-    marginTop: 160,
+    marginTop: 130,
     elevation: 3,
   },
 
